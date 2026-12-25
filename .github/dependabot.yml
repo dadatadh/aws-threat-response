@@ -1,0 +1,13 @@
+# 의존성 버전을 매달 확인해 업데이트 PR 을 만든다.
+# - github-actions: checkout, setup-python 등 액션 버전 (Node 런타임 지원 종료 같은 문제를 미리 잡는다)
+# - pip: boto3 등 Python 라이브러리
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "monthly"

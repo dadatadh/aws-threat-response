@@ -1,0 +1,24 @@
+# 실제 계정의 이벤트와 결과는 커밋하지 않는다 (계정 정보·IP 포함)
+output/
+*.real.json
+
+# 자격증명·로컬 설정
+.env
+*.pem
+*.key
+.aws/
+credentials
+
+# Terraform (2단계부터 사용)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
