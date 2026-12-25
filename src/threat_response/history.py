@@ -4,20 +4,16 @@ from __future__ import annotations
 import json
 import time
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import boto3
 
-EVENT_NAMES = (
-    "ConsoleLogin", "CreateAccessKey",
-    "AttachUserPolicy", "AttachGroupPolicy", "AttachRolePolicy",
-    "PutUserPolicy", "PutGroupPolicy", "PutRolePolicy", "CreatePolicy", "CreatePolicyVersion",
-    "StopLogging", "DeleteTrail", "UpdateTrail", "PutEventSelectors",
-    "AuthorizeSecurityGroupIngress",
-)
-
+# 감시할 이벤트와 로그인 리전. Terraform(infra/main.tf)도 같은 파일을 읽어 둘이 어긋나지 않는다.
 # 로그인 이벤트는 작업한 리전이 아니라 AWS 가 로그인을 처리한 리전에 기록된다.
 # 루트: us-east-1, us-east-2, us-west-2 중 하나 / IAM 사용자: us-east-1, us-east-2, eu-north-1, ap-southeast-2 등
-SIGNIN_REGIONS = ("us-east-1", "us-east-2", "us-west-2", "eu-north-1", "ap-southeast-2")
+_WATCH = json.loads(Path(__file__).with_name("watch.json").read_text(encoding="utf-8"))
+EVENT_NAMES = tuple(_WATCH["event_names"])
+SIGNIN_REGIONS = tuple(_WATCH["signin_regions"])
 
 
 def fetch(session: boto3.Session, regions: list[str], days: int, pause: float = 0.6) -> list[dict]:

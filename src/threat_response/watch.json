@@ -1,0 +1,26 @@
+{
+  "event_names": [
+    "ConsoleLogin",
+    "CreateAccessKey",
+    "AttachUserPolicy",
+    "AttachGroupPolicy",
+    "AttachRolePolicy",
+    "PutUserPolicy",
+    "PutGroupPolicy",
+    "PutRolePolicy",
+    "CreatePolicy",
+    "CreatePolicyVersion",
+    "StopLogging",
+    "DeleteTrail",
+    "UpdateTrail",
+    "PutEventSelectors",
+    "AuthorizeSecurityGroupIngress"
+  ],
+  "signin_regions": [
+    "us-east-1",
+    "us-east-2",
+    "us-west-2",
+    "eu-north-1",
+    "ap-southeast-2"
+  ]
+}
