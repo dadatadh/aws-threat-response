@@ -1,6 +1,6 @@
 [project]
 name = "aws-threat-response"
-version = "0.2.0"
+version = "0.3.0"
 description = "CloudTrail 이벤트에서 위험 행동을 탐지하고 대응하는 도구"
 requires-python = ">=3.10"
 dependencies = ["boto3>=1.34"]
