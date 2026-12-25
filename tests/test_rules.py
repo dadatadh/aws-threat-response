@@ -119,3 +119,32 @@ def test_history_fetch_pages_and_removes_duplicates():
 
     assert "StopLogging" in EVENT_NAMES
     assert [e["eventID"] for e in fetch(Session(), ["r1", "r2"], 30, pause=0)] == ["e1", "e2"]
+
+
+def test_root_login_recorded_in_another_signin_region_is_found():
+    """루트 로그인은 us-east-2, us-west-2 에 기록될 수도 있다. 작업 리전만 보면 놓친다."""
+    pytest.importorskip("boto3")
+    from threat_response.history import fetch
+
+    asked = []
+
+    class Client:
+        def __init__(self, region):
+            self.region = region
+
+        def lookup_events(self, **kw):
+            name = kw["LookupAttributes"][0]["AttributeValue"]
+            asked.append((self.region, name))
+            if (self.region, name) != ("us-west-2", "ConsoleLogin"):
+                return {"Events": []}
+            event = {**EVENTS[0], "awsRegion": "us-west-2"}
+            return {"Events": [{"CloudTrailEvent": json.dumps(event)}]}
+
+    class Session:
+        def client(self, _, region_name):
+            return Client(region_name)
+
+    events = fetch(Session(), ["us-east-1", "ap-northeast-2"], 30, pause=0)
+    assert [a.rule_id for e in events for a in detect(e)] == ["DET-01"]
+    assert ("us-west-2", "StopLogging") not in asked  # 로그인 리전에서는 로그인만 조회한다
+    assert len(asked) == len(set(asked))

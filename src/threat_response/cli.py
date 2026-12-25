@@ -28,9 +28,11 @@ def show(events: list[dict]) -> list[Alert]:
     alerts = [a for e in events for a in detect(e)]
     for a in alerts:
         print(f"{_kst(a.time)} [{a.severity}] {a.rule_id} {a.title} | {a.detail} | 행위자 {a.actor}")
+    seen = Counter(e.get("detail", e).get("eventName", "?") for e in events)
+    print("\n검사한 이벤트: " + (", ".join(f"{name} {n}" for name, n in seen.most_common()) or "없음"))
     counts = Counter(a.rule_id for a in alerts)
     summary = ", ".join(f"{rule} {n}건" for rule, n in sorted(counts.items())) or "없음"
-    print(f"\n이벤트 {len(events)}건 검사 → 경보 {len(alerts)}건 ({summary})")
+    print(f"이벤트 {len(events)}건 검사 → 경보 {len(alerts)}건 ({summary})")
     return alerts
 
 
@@ -41,7 +43,7 @@ def main(argv: list[str] | None = None) -> int:
     hist = sub.add_parser("history", help="내 계정의 CloudTrail 이벤트 기록을 검사")
     hist.add_argument("--days", type=int, default=30, choices=range(1, 91), metavar="1-90")
     hist.add_argument("--regions", nargs="+", default=["us-east-1", "ap-northeast-2"],
-                      help="IAM 이벤트는 us-east-1 에 기록되므로 함께 본다")
+                      help="IAM 이벤트는 us-east-1 에 기록되므로 함께 본다. 로그인은 로그인 리전도 자동으로 조회한다")
     args = parser.parse_args(argv)
 
     if args.cmd == "demo":
